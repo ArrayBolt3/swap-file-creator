@@ -331,27 +331,8 @@ do_start() {
 
   local swapfile_target_size_mb
   if [ "${SWAPFILE_SIZE_CUSTOM_MB}" = "" ]; then
-    ## HIBERNATION uses the bash-boolean 'true'/'false' convention (the documented
-    ## /etc/default/swap-file-creator value), but calculate-swap-size's interface is 'yes'/'no'
-    ## and it rejects anything else as invalid input (exit 1). Translate the known booleans, or
-    ## the service fails on every auto-sized install (systemd degraded, systemcheck non-clean).
-    ## Pass ANY OTHER value through unchanged so calculate-swap-size still rejects a misconfigured
-    ## HIBERNATION (a typo, empty, numeric) -- do NOT silently coerce it to 'no' and size wrong.
-    ## Bug: https://github.com/Kicksecure/swap-file-creator/issues/5
-    local hibernation_arg
-    case "${HIBERNATION}" in
-      'true' | 'yes')
-        hibernation_arg='yes'
-        ;;
-      'false' | 'no')
-        hibernation_arg='no'
-        ;;
-      *)
-        hibernation_arg="${HIBERNATION}"
-        ;;
-    esac
     local calculate_swap_size_report
-    calculate_swap_size_report="$(calculate-swap-size "${total_ram_in_mb}" "${total_disk_space_in_mb}" "${hibernation_arg}")"
+    calculate_swap_size_report="$(calculate-swap-size "${total_ram_in_mb}" "${total_disk_space_in_mb}" "${HIBERNATION}")"
 
     ## For informational output.
     log "${calculate_swap_size_report}"
